@@ -1,4 +1,3 @@
-"""Tests for the Hashing Module (SHA-256)."""
 import os
 import sys
 import unittest
