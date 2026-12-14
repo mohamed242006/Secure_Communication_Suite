@@ -1,4 +1,3 @@
-"""Tests for the Public Key Cryptosystem Module (RSA-OAEP)."""
 import os
 import sys
 import unittest
