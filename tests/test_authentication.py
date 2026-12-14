@@ -1,4 +1,4 @@
-"""Tests for the Authentication Module (salted PBKDF2 passwords)."""
+
 import json
 import os
 import sys
