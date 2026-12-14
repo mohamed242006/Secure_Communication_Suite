@@ -1,4 +1,3 @@
-"""Integration tests for the Internet Services Security Module."""
 import json
 import os
 import sys
