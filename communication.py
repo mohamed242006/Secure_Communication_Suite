@@ -1,30 +1,3 @@
-"""
-Internet Services Security Module
-=================================
-
-Applies all the other modules to protect data sent between two parties
-(Alice and Bob) over an untrusted network.
-
-Protocol used:
-
-  1. Authentication  : each party logs in with a password (authentication.py).
-  2. Keys            : each party has an RSA key pair (key_management.py).
-  3. Key exchange    : Alice creates a random AES session key, encrypts it with
-                       Bob's RSA PUBLIC key (RSA-OAEP) and sends it. Only Bob's
-                       private key can recover it.
-  4. Sending         : for every message Alice computes its SHA-256 hash, puts
-                       the message and the hash together, and encrypts both with
-                       AES-EAX (new nonce every time).
-  5. Receiving       : Bob decrypts with the session key (the EAX tag is checked),
-                       recomputes the SHA-256 hash and compares it with the one
-                       that was sent.
-
-The "network" is simulated by the Channel class inside one program: it simply
-carries JSON packets from sender to receiver and lets us show what an
-eavesdropper would see, or change a packet on purpose to show that tampering
-is detected.
-"""
-
 import base64
 import json
 import os
@@ -44,12 +17,12 @@ def _unb64(text):
     return base64.b64decode(text, validate=True)
 
 
-# ---------------------------------------------------------------------------
+
 # Packets (what is actually sent over the network)
-# ---------------------------------------------------------------------------
+
 
 def create_key_exchange_packet(sender, session_key, recipient_public_key):
-    """Build a packet carrying an AES session key encrypted with RSA-OAEP."""
+   
     encrypted_key = key_management.wrap_key(session_key, recipient_public_key)
     return json.dumps({
         "type": "key_exchange",
@@ -59,7 +32,7 @@ def create_key_exchange_packet(sender, session_key, recipient_public_key):
 
 
 def open_key_exchange_packet(packet, private_key):
-    """Read a key-exchange packet and return (sender, session_key)."""
+   
     try:
         data = json.loads(packet)
         encrypted_key = _unb64(data["encrypted_key"])
@@ -70,12 +43,7 @@ def open_key_exchange_packet(packet, private_key):
 
 
 def create_message_packet(sender, session_key, message):
-    """
-    Build an encrypted message packet.
 
-    The SHA-256 hash of the message is placed next to the message and both are
-    encrypted, so the hash is not visible to an eavesdropper.
-    """
     payload = json.dumps({
         "message": message,
         "sha256": hashing_module.sha256_hash(message),
@@ -91,13 +59,7 @@ def create_message_packet(sender, session_key, message):
 
 
 def open_message_packet(packet, session_key):
-    """
-    Decrypt a message packet and check its integrity.
 
-    Returns (sender, message, sha256_hash).
-    Raises ValueError if the packet was modified (AES-EAX tag check fails)
-    or if the SHA-256 hash does not match the message.
-    """
     try:
         data = json.loads(packet)
         sender = data["sender"]
@@ -119,12 +81,12 @@ def open_message_packet(packet, session_key):
     return sender, message, received_hash
 
 
-# ---------------------------------------------------------------------------
+
 # Simulated network and communication parties
-# ---------------------------------------------------------------------------
+
 
 class Channel:
-    """A simple simulated network link: a list of packets in transit."""
+
 
     def __init__(self):
         self.packets = []
@@ -139,7 +101,7 @@ class Channel:
 
 
 class Party:
-    """One side of the conversation (for example Alice or Bob)."""
+  
 
     def __init__(self, username, users_file, keys_dir):
         self.username = username
@@ -150,7 +112,7 @@ class Party:
         self.session_key = None
 
     def login(self, password):
-        """Authenticate, then create the RSA keys if needed and unlock them."""
+      
         if not authentication.login(self.username, password, self.users_file):
             raise ValueError(f"Authentication failed for '{self.username}'.")
         if not key_management.has_keys(self.username, self.keys_dir):
@@ -159,13 +121,13 @@ class Party:
         self.public_key = key_management.load_public_key(self.username, self.keys_dir)
 
     def start_session(self, partner_name, channel):
-        """Create a new AES session key and send it to the partner using RSA."""
+    
         self.session_key = key_management.generate_aes_key()
         partner_public_key = key_management.load_public_key(partner_name, self.keys_dir)
         channel.send(create_key_exchange_packet(self.username, self.session_key, partner_public_key))
 
     def accept_session(self, channel):
-        """Receive the AES session key sent by the partner."""
+
         sender, self.session_key = open_key_exchange_packet(channel.receive(), self.private_key)
         return sender
 
@@ -175,15 +137,15 @@ class Party:
         channel.send(create_message_packet(self.username, self.session_key, message))
 
     def receive_message(self, channel):
-        """Returns (sender, message, sha256_hash). Raises ValueError if tampered."""
+      
         if self.session_key is None:
             raise ValueError("No session key: exchange a key first.")
         return open_message_packet(channel.receive(), self.session_key)
 
 
-# ---------------------------------------------------------------------------
+
 # Demonstration
-# ---------------------------------------------------------------------------
+
 
 def _tamper(packet):
     """Simulate an attacker flipping one bit of the ciphertext in transit."""
@@ -195,13 +157,7 @@ def _tamper(packet):
 
 
 def run_demo(messages=None, show=print):
-    """
-    Run a full secure communication session between Alice and Bob.
-
-    A temporary folder is used for the demo users and keys, so the real
-    data/ and keys/ folders are not changed.
-    Returns a dict with the results (used by the tests).
-    """
+  
     if messages is None:
         messages = ["Hello Bob, this is Alice.", "The meeting is at 10:00 in room 3."]
     results = {"received": [], "tampering_detected": False}
