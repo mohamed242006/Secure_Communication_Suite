@@ -1,4 +1,4 @@
-"""Tests for the Block Cipher Module (AES-EAX)."""
+
 import os
 import queue
 import sys
