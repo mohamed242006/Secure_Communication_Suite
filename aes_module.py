@@ -1,20 +1,3 @@
-"""
-Block Cipher Module (AES)
-=========================
-
-Symmetric encryption using AES in EAX mode.
-
-Why EAX?
-  EAX is an *authenticated* encryption mode. Besides hiding the message
-  (confidentiality), it produces a 16-byte authentication "tag". When we
-  decrypt, the tag is checked: if even one bit of the ciphertext was changed,
-  or the wrong key is used, decryption fails instead of returning garbage.
-
-Nonce rule:
-  Every call to encrypt() creates a NEW cipher object, so PyCryptodome picks
-  a NEW random 16-byte nonce. A nonce is never reused with the same key.
-"""
-
 import base64
 import threading
 
@@ -26,18 +9,13 @@ TAG_SIZE = 16       # EAX authentication tag length
 
 
 def _check_key(key):
-    """Make sure the key is a valid AES key (16, 24 or 32 bytes)."""
+    #Make sure the key is a valid AES key (16, 24 or 32 bytes).
     if not isinstance(key, bytes) or len(key) not in (16, 24, 32):
         raise ValueError("AES key must be 16, 24 or 32 bytes long.")
 
 
 def encrypt(key, plaintext):
-    """
-    Encrypt plaintext with AES-EAX.
-
-    plaintext can be bytes or str (str is encoded as UTF-8).
-    Returns a tuple (nonce, ciphertext, tag). All three are needed to decrypt.
-    """
+    
     _check_key(key)
     if isinstance(plaintext, str):
         plaintext = plaintext.encode("utf-8")
@@ -50,12 +28,7 @@ def encrypt(key, plaintext):
 
 
 def decrypt(key, nonce, ciphertext, tag):
-    """
-    Decrypt and verify an AES-EAX message.
-
-    Returns the plaintext as bytes.
-    Raises ValueError if the key is wrong or the data was modified.
-    """
+  
     _check_key(key)
     cipher = AES.new(key, AES.MODE_EAX, nonce=nonce)
     try:
@@ -65,18 +38,13 @@ def decrypt(key, nonce, ciphertext, tag):
 
 
 def encrypt_to_text(key, message):
-    """
-    Encrypt a text message and return one printable Base64 string.
-
-    Layout of the decoded bytes:  nonce (16) | tag (16) | ciphertext
-    This makes it easy to copy/paste an encrypted message in the CLI.
-    """
+   
     nonce, ciphertext, tag = encrypt(key, message)
     return base64.b64encode(nonce + tag + ciphertext).decode("ascii")
 
 
 def decrypt_from_text(key, token):
-    """Reverse of encrypt_to_text(): returns the original text message."""
+   
     try:
         raw = base64.b64decode(token.strip(), validate=True)
     except ValueError:
@@ -92,22 +60,7 @@ def decrypt_from_text(key, token):
 
 
 class EncryptionWorker(threading.Thread):
-    """
-    Worker thread based on the skeleton code from the project specification.
-
-    It takes plaintext messages from plaintext_queue, encrypts them with AES,
-    and puts (nonce, ciphertext, tag) into ciphertext_queue.
-
-    Differences from the skeleton (both needed for correctness):
-      1. The key is passed in, because the receiver must know the same key
-         (in our project it is exchanged using RSA).
-      2. A new AES cipher is created for every message. The skeleton reused one
-         cipher object, which would reuse the nonce (insecure), and PyCryptodome
-         does not allow encrypting again after encrypt_and_digest() anyway.
-
-    Put None into plaintext_queue to stop the worker. The worker then puts
-    None into ciphertext_queue so the reader knows that all messages are done.
-    """
+   
 
     def __init__(self, plaintext_queue, ciphertext_queue, key):
         super().__init__()
