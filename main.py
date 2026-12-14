@@ -1,9 +1,3 @@
-"""
-Secure Communication Suite - command-line interface.
-
-Run with:  python main.py
-"""
-
 from getpass import getpass
 
 import aes_module
@@ -31,8 +25,7 @@ MENU = """
 
 
 class Session:
-    """Remembers who is logged in during this run of the program."""
-
+  
     def __init__(self):
         self.username = None
         self.password = None     # kept in memory only, needed to unlock the private key
@@ -62,9 +55,9 @@ def ask(prompt):
     return value
 
 
-# ---------------------------------------------------------------------------
+
 # Menu actions
-# ---------------------------------------------------------------------------
+
 
 def register(session):
     username = ask("Choose a username: ")
