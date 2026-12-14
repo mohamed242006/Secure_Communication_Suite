@@ -1,18 +1,3 @@
-"""
-Authentication Module (password-based)
-======================================
-
-User registration and login.
-
-Passwords are NEVER stored as plain text. For each user we store:
-  - a random 16-byte salt, and
-  - PBKDF2-HMAC-SHA256(password, salt, 200,000 iterations).
-
-The salt makes every stored hash unique (two users with the same password get
-different hashes), and the many iterations make password guessing slow.
-To log in, we recompute the hash with the stored salt and compare.
-"""
-
 import hashlib
 import hmac
 import json
@@ -31,13 +16,13 @@ USERNAME_PATTERN = re.compile(r"^[A-Za-z0-9_]{3,20}$")
 
 
 def validate_username(username):
-    """Raise ValueError if the username is not 3-20 letters, digits or '_'."""
+   
     if not isinstance(username, str) or not USERNAME_PATTERN.match(username):
         raise ValueError("Username must be 3-20 characters: letters, digits or '_'.")
 
 
 def hash_password(password, salt, iterations=PBKDF2_ITERATIONS):
-    """Return the salted PBKDF2-HMAC-SHA256 hash of the password (bytes)."""
+  
     return hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, iterations)
 
 
@@ -59,10 +44,7 @@ def user_exists(username, users_file=USERS_FILE):
 
 
 def register_user(username, password, users_file=USERS_FILE):
-    """
-    Register a new user.
-    Raises ValueError if the username is invalid/taken or the password is too short.
-    """
+
     validate_username(username)
     if len(password) < MIN_PASSWORD_LENGTH:
         raise ValueError(f"Password must be at least {MIN_PASSWORD_LENGTH} characters.")
@@ -81,10 +63,7 @@ def register_user(username, password, users_file=USERS_FILE):
 
 
 def login(username, password, users_file=USERS_FILE):
-    """
-    Check a username/password pair.
-    Returns True if correct, False otherwise (unknown user or wrong password).
-    """
+  
     record = _load_users(users_file).get(username)
     if record is None:
         return False
