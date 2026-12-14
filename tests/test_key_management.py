@@ -1,4 +1,3 @@
-"""Tests for the Key Management Module."""
 import os
 import sys
 import tempfile
